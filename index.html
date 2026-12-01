@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0d1117" />
+    <title>Web AR Studio - MindAR & Three.js</title>
+  </head>
+  <body>
+    <!-- AR Viewport Container (Where camera video and Three.js canvas are mounted) -->
+    <div id="ar-container"></div>
+
+    <!-- UI Overlay for controls and HUD -->
+    <div id="ui-overlay">
+      <!-- Top Navigation & Status -->
+      <header class="top-bar">
+        <div class="logo-wrap">
+          <span class="pulse-dot"></span>
+          <h1>Web AR Studio</h1>
+        </div>
+
+        <div class="top-controls">
+          <button id="sound-btn" class="icon-btn" title="Toggle Sound">🔊</button>
+          <div id="status-badge" class="badge idle">Ready</div>
+        </div>
+      </header>
+
+      <!-- Welcome / Mode Selection Start Screen -->
+      <div id="start-screen" class="center-card">
+        <div class="card-icon">⚡</div>
+        <h2>Web AR Experience</h2>
+        <p>Choose an Augmented Reality tracking mode to begin:</p>
+        
+        <!-- Mode Tabs -->
+        <div class="mode-tabs">
+          <button id="tab-image-mode" class="tab-btn active">
+            <span class="tab-icon">🖼️</span>
+            <span class="tab-label">Image Tracking</span>
+          </button>
+          <button id="tab-face-mode" class="tab-btn">
+            <span class="tab-icon">👤</span>
+            <span class="tab-label">Face Tracking</span>
+          </button>
+        </div>
+
+        <div id="image-mode-desc" class="mode-info">
+          <p>Point your camera at your compiled target image to anchor interactive 3D overlays.</p>
+
+          <div class="target-selector">
+            <label for="target-select">Target:</label>
+            <select id="target-select" class="select-input">
+              <option value="idcard" selected>CIH Native ID Card (targets.mind)</option>
+              <option value="demo">Sample Demo Card (card.mind)</option>
+            </select>
+          </div>
+
+          <button id="view-target-btn" class="btn secondary small">View Target Image</button>
+        </div>
+
+        <div id="face-mode-desc" class="mode-info hidden">
+          <p>Real-time facial tracking for virtual try-on accessories and filters.</p>
+        </div>
+
+        <div id="error-banner" class="error-banner hidden" role="alert"></div>
+
+        <button id="start-btn" class="btn primary full-width">Launch AR Camera</button>
+        <p class="hint">Camera permissions required. Powered by MindAR & Three.js.</p>
+      </div>
+
+      <!-- Scanning Reticle Guide (Visible while scanning in Image AR) -->
+      <div id="scan-reticle" class="scan-reticle hidden" aria-hidden="true">
+        <div class="reticle-frame">
+          <span class="reticle-corner tl"></span>
+          <span class="reticle-corner tr"></span>
+          <span class="reticle-corner bl"></span>
+          <span class="reticle-corner br"></span>
+          <div class="reticle-line"></div>
+          <span class="reticle-label">Align card target inside frame</span>
+        </div>
+      </div>
+
+      <!-- Live Floating Controls (visible when AR is running) -->
+      <div id="live-controls" class="live-controls hidden">
+        <!-- Preset / Accessory Selector Strip -->
+        <div id="preset-strip" class="control-strip">
+          <!-- Populated dynamically via JS depending on Image or Face mode -->
+        </div>
+
+        <!-- Floating Action Buttons -->
+        <div class="fab-group">
+          <button id="flip-camera-btn" class="fab-btn" title="Flip Camera">🔄</button>
+          <button id="live-target-btn" class="fab-btn" title="View Target Image">🎯</button>
+          <button id="snapshot-btn" class="fab-btn capture" title="Take Snapshot">📸</button>
+          <button id="switch-mode-btn" class="fab-btn" title="Switch AR Mode">🔀</button>
+          <button id="stop-btn" class="fab-btn danger" title="Stop AR">⏹️</button>
+        </div>
+      </div>
+
+      <!-- Target Image Modal -->
+      <div id="target-modal" class="modal hidden">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h3 id="modal-target-title">CIH Native ID Card Target</h3>
+            <button id="close-modal-btn" class="close-btn" aria-label="Close">&times;</button>
+          </div>
+          <p class="modal-desc">Point your camera at this target image once AR is active:</p>
+          <div class="img-wrapper">
+            <img id="modal-target-img" src="/assets/idcard.jpg" alt="AR Tracking Target" class="target-img" />
+          </div>
+          <div class="modal-actions">
+            <a id="modal-target-link" href="/assets/idcard.jpg" target="_blank" rel="noopener noreferrer" class="link-btn">Open Full Size Image</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast Feedback -->
+      <div id="toast" class="toast hidden"></div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
