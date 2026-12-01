@@ -105,3 +105,17 @@ this.anchor.group.add(model);
 npm run build
 npm run preview
 ```
+
+---
+
+## Deploying to Vercel
+
+This repository is preconfigured for Vercel via [`vercel.json`](vercel.json):
+- **Framework Preset:** Vite (`dist` output directory)
+- **Install Command:** `npm ci --ignore-scripts` (skips native `canvas` compilation used only for MindAR's Node offline compiler)
+- **Node.js Version:** `22.x` (configured in [`package.json`](package.json))
+- **Headers:** `Permissions-Policy: camera=(self)` and `application/octet-stream` for `.mind` target files over Vercel's automatic HTTPS
+
+To deploy:
+1. Import `Aramide09/irregular` in [Vercel](https://vercel.com/new) (or run `npx vercel --prod` from the project directory).
+2. Vercel will automatically detect `vercel.json` and deploy with HTTPS enabled for mobile and desktop Web AR cameras.
