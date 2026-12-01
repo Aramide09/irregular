@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#0c0c0e" />
+    <meta name="theme-color" content="#f8f7f5" />
     <title>Web AR Studio — MindAR & Three.js</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,134 +14,167 @@
     />
   </head>
   <body>
-    <!-- Atmospheric Spatial Backdrop (visible before camera launches) -->
-    <div id="backdrop-fx" class="backdrop-fx" aria-hidden="true">
-      <div class="orb orb-warm"></div>
-      <div class="spatial-grid"></div>
-    </div>
-
     <!-- AR Viewport Container (Camera video + Three.js WebGL canvas) -->
-    <div id="ar-container"></div>
+    <div id="ar-container" class="ar-container"></div>
 
-    <!-- UI Overlay for controls and HUD -->
+    <!-- UI Overlay -->
     <div id="ui-overlay">
-      <!-- Top Navigation & Status -->
-      <header class="top-bar">
-        <div class="logo-wrap">
-          <div class="brand-badge" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2 2 7l10 5 10-5-10-5Z" />
-              <path d="m2 17 10 5 10-5" />
-              <path d="m2 12 10 5 10-5" />
+      <!-- SCREEN 1: Light Discover & Launch Screen -->
+      <main id="start-screen" class="discover-shell">
+        <div class="discover-card">
+          <!-- Subtle vector map/contour backdrop inside Discover -->
+          <div class="map-canvas" aria-hidden="true">
+            <svg class="map-lines" viewBox="0 0 400 680" fill="none" preserveAspectRatio="xMidYMid slice">
+              <path d="M-20 120 Q 110 90 190 180 T 420 140" stroke="#e7e5e1" stroke-width="2" />
+              <path d="M-20 260 Q 130 310 240 220 T 430 290" stroke="#e7e5e1" stroke-width="2" />
+              <path d="M40 -20 Q 90 180 60 340 T 150 700" stroke="#eae8e4" stroke-width="1.5" />
+              <path d="M260 -20 Q 210 170 290 360 T 220 700" stroke="#eae8e4" stroke-width="1.5" />
+              <path d="M-10 420 C 120 380, 260 470, 420 400" stroke="#e7e5e1" stroke-width="2" />
+              <circle cx="268" cy="245" r="54" stroke="#efedeb" stroke-width="1.5" />
+              <circle cx="268" cy="245" r="96" stroke="#f1efec" stroke-width="1.5" />
+              <text x="68" y="158" fill="#d1cfc9" font-size="10" font-weight="600" letter-spacing="1.5">TRACKING ZONE</text>
+              <text x="275" y="346" fill="#d1cfc9" font-size="10" font-weight="600" letter-spacing="1.5">TARGET PIN</text>
             </svg>
+
+            <!-- Interactive Spatial Pins -->
+            <button type="button" class="map-pin dark" data-pick="demo" style="top: 32%; left: 19%;" title="Sample Demo Card">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+            </button>
+            <button type="button" class="map-pin dark" data-pick="face" style="top: 47%; left: 28%;" title="Face Tracking AR">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+            </button>
+            <button type="button" class="map-pin active-coral" data-pick="idcard" style="top: 33%; left: 66%;" title="CIH Native ID Card">
+              <span class="pin-pulse"></span>
+              <span class="pin-core">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+              </span>
+            </button>
           </div>
-          <div class="brand-text">
-            <h1>Web AR Studio</h1>
-            <span class="brand-sub">MindAR × Three.js</span>
-          </div>
-        </div>
 
-        <div class="top-controls">
-          <button id="sound-btn" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound" aria-pressed="true">
-            <svg class="sound-on-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-            </svg>
-            <svg class="sound-off-icon hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-              <line x1="22" y1="9" x2="16" y2="15" />
-              <line x1="16" y1="9" x2="22" y2="15" />
-            </svg>
-          </button>
-          <div id="status-badge" class="badge idle">
-            <span class="status-dot"></span>
-            <span id="status-text">Ready</span>
-          </div>
-        </div>
-      </header>
-
-      <!-- Welcome / Mode Selection Start Screen -->
-      <main id="start-screen" class="center-card">
-        <div class="hero-pill">
-          <span class="hero-dot"></span>
-          <span>Spatial Web AR Engine</span>
-        </div>
-
-        <h2>Launch Your AR Lens</h2>
-        <p class="subtitle">Track physical cards in 3D space or try on real-time face accessories directly in your browser.</p>
-
-        <!-- Mode Tabs -->
-        <div class="mode-tabs" role="tablist" aria-label="AR Tracking Mode">
-          <button id="tab-image-mode" class="tab-btn active" role="tab" aria-selected="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
-              <circle cx="9" cy="9" r="2" />
-              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
-            </svg>
-            <span class="tab-label">Image Tracking</span>
-          </button>
-          <button id="tab-face-mode" class="tab-btn" role="tab" aria-selected="false">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-              <circle cx="12" cy="7" r="4" />
-            </svg>
-            <span class="tab-label">Face Tracking</span>
-          </button>
-        </div>
-
-        <!-- Image Mode Panel -->
-        <div id="image-mode-desc" class="mode-info">
-          <div class="target-preview-card">
-            <div class="thumb-wrap">
-              <img id="preview-thumb-img" src="/assets/idcard.jpg" alt="Selected AR Target Preview" />
+          <!-- Top Header -->
+          <header class="discover-header">
+            <div class="discover-title-group">
+              <h1>Discover</h1>
+              <span id="status-badge" class="status-pill idle">
+                <span class="status-dot"></span>
+                <span id="status-text">Ready</span>
+              </span>
             </div>
-            <div class="target-meta">
-              <span class="meta-label">ACTIVE TARGET</span>
-              <select id="target-select" class="select-input" aria-label="Select AR Target">
-                <option value="idcard" selected>CIH Native ID Card (targets.mind)</option>
-                <option value="demo">Sample Demo Card (card.mind)</option>
-              </select>
-              <div class="meta-footer">
-                <span id="target-dims-chip" class="dims-chip">960 × 1280 · 3:4</span>
-                <button id="view-target-btn" class="text-link-btn" type="button">Preview Full →</button>
-              </div>
-            </div>
-          </div>
-        </div>
 
-        <!-- Face Mode Panel -->
-        <div id="face-mode-desc" class="mode-info hidden">
-          <div class="face-feature-card">
-            <div class="face-feature-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 7V5a2 2 0 0 1 2-2h2" />
-                <path d="M17 3h2a2 2 0 0 1 2 2v2" />
-                <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
-                <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
-                <circle cx="9" cy="10" r="1" />
-                <circle cx="15" cy="10" r="1" />
-                <path d="M9.5 15a3.5 3.5 0 0 0 5 0" />
+            <button id="sound-btn" class="avatar-btn" title="Toggle Sound" aria-label="Toggle Sound" aria-pressed="true">
+              <svg class="sound-on-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
               </svg>
-            </div>
-            <div class="face-feature-text">
-              <strong>468-Point Facial Mesh</strong>
-              <p>Try on 3D Sunglasses, Neon Crown, and Sci-Fi Visor with live head pose tracking.</p>
+              <svg class="sound-off-icon hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <line x1="22" y1="9" x2="16" y2="15" />
+                <line x1="16" y1="9" x2="22" y2="15" />
+              </svg>
+              <span class="avatar-dot"></span>
+            </button>
+          </header>
+
+          <!-- Filter Pills (Matching Reference: All / Active Pill / Chips) -->
+          <nav class="filter-pills" role="tablist" aria-label="AR Experience Selector">
+            <button id="tab-image-mode" class="filter-pill active" data-experience="idcard" role="tab" aria-selected="true">
+              CIH ID Card
+            </button>
+            <button id="tab-demo-mode" class="filter-pill" data-experience="demo" role="tab" aria-selected="false">
+              Demo Card
+            </button>
+            <button id="tab-face-mode" class="filter-pill" data-experience="face" role="tab" aria-selected="false">
+              Face AR
+            </button>
+          </nav>
+
+          <!-- Bottom Featured Sheet Stack -->
+          <div class="discover-bottom">
+            <div id="error-banner" class="error-banner hidden" role="alert"></div>
+
+            <!-- "View more ^" pill bar -->
+            <button id="view-target-btn" class="view-more-bar" type="button">
+              <span id="view-more-label">View target image</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m18 15-6-6-6 6" />
+              </svg>
+            </button>
+
+            <!-- Featured Card (Matching Reference "Glen Valley" Card) -->
+            <section class="featured-card" aria-label="Selected AR Experience">
+              <div class="featured-thumb">
+                <img id="preview-thumb-img" src="/assets/idcard.jpg" alt="AR Target Preview" />
+                <div id="preview-face-graphic" class="face-thumb-graphic hidden" aria-hidden="true">
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                    <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                    <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                    <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                    <circle cx="9" cy="10" r="1" />
+                    <circle cx="15" cy="10" r="1" />
+                    <path d="M9.5 15a3.5 3.5 0 0 0 5 0" />
+                  </svg>
+                </div>
+                <span class="thumb-badge" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                  </svg>
+                </span>
+              </div>
+
+              <div class="featured-body">
+                <h2 id="featured-title">CIH Native Card</h2>
+                <p class="featured-meta">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/>
+                  </svg>
+                  <span id="target-dims-chip">960 × 1280 · targets.mind</span>
+                </p>
+
+                <button id="start-btn" class="start-ar-btn" type="button">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 8Z"/>
+                    <path d="m3.3 7 8.7 5 8.7-5"/>
+                    <path d="M12 22V12"/>
+                  </svg>
+                  <span id="start-btn-label">Start AR</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- Bottom Dock Nav (Matching Reference 4-Icon Bar) -->
+            <div class="bottom-dock">
+              <button type="button" class="dock-btn active" data-dock="idcard" title="Discover Targets" aria-label="Discover Targets">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+                </svg>
+              </button>
+              <button type="button" class="dock-btn" data-dock="demo" title="Switch Target" aria-label="Switch Target">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="7" height="7" x="3" y="3" rx="1"/>
+                  <rect width="7" height="7" x="14" y="3" rx="1"/>
+                  <rect width="7" height="7" x="14" y="14" rx="1"/>
+                  <rect width="7" height="7" x="3" y="14" rx="1"/>
+                </svg>
+              </button>
+              <button type="button" id="dock-preview-btn" class="dock-btn" title="Target Preview" aria-label="Target Preview">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="18" height="18" x="3" y="3" rx="2"/>
+                  <circle cx="9" cy="9" r="2"/>
+                  <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+                </svg>
+              </button>
+              <button type="button" class="dock-btn" data-dock="face" title="Face AR Mode" aria-label="Face AR Mode">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+              </button>
             </div>
           </div>
         </div>
-
-        <div id="error-banner" class="error-banner hidden" role="alert"></div>
-
-        <button id="start-btn" class="btn primary full-width">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
-            <circle cx="12" cy="13" r="3" />
-          </svg>
-          <span id="start-btn-label">Launch AR Camera</span>
-        </button>
-
-        <p class="hint">Requires camera permission · Runs locally in your browser</p>
       </main>
 
       <!-- Scanning Reticle Guide (Visible while scanning in Image AR) -->
@@ -152,53 +185,99 @@
           <span class="reticle-corner bl"></span>
           <span class="reticle-corner br"></span>
           <div class="reticle-line"></div>
-          <span class="reticle-label">Align target card inside frame</span>
+          <span class="reticle-label">Align card inside frame</span>
         </div>
       </div>
 
-      <!-- Live Floating Controls (visible when AR is running) -->
-      <div id="live-controls" class="live-controls hidden">
-        <!-- Preset / Accessory Selector Strip -->
-        <div id="preset-strip" class="control-strip">
-          <!-- Populated dynamically via JS depending on Image or Face mode -->
+      <!-- SCREEN 2: Live AR Camera HUD (Matching Reference Right Screen) -->
+      <div id="live-controls" class="live-hud hidden">
+        <!-- Top Row: Back Circle + Floating Info Card + Top-Right AR Circle -->
+        <div class="live-top-section">
+          <div class="live-top-bar">
+            <button id="stop-btn" class="circle-btn" title="Back to Discover" aria-label="Back to Discover">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </button>
+
+            <div class="live-top-actions">
+              <button id="live-target-btn" class="circle-btn" title="View Target Image" aria-label="View Target Image">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 8Z"/>
+                  <path d="m3.3 7 8.7 5 8.7-5"/>
+                  <path d="M12 22V12"/>
+                </svg>
+              </button>
+              <button id="flip-camera-btn" class="circle-btn" title="Flip Camera" aria-label="Flip Camera">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                  <path d="M16 16h5v5" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Floating White Target Card (Matching Reference "Glen Valley" Overlay Card) -->
+          <div id="live-info-card" class="live-info-card">
+            <img id="live-card-thumb" src="/assets/idcard.jpg" alt="Active AR Target" class="live-card-thumb" />
+            <div id="live-face-graphic" class="live-card-thumb face-thumb-graphic hidden" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                <circle cx="9" cy="10" r="1" />
+                <circle cx="15" cy="10" r="1" />
+                <path d="M9.5 15a3.5 3.5 0 0 0 5 0" />
+              </svg>
+            </div>
+            <div class="live-card-body">
+              <strong id="live-card-title">CIH Native Card</strong>
+              <div class="live-card-stats">
+                <span class="stat-item">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/>
+                  </svg>
+                  <span id="live-status-text">Scanning...</span>
+                </span>
+                <span class="stat-item">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                  <span id="live-preset-text">3D ID Card</span>
+                </span>
+              </div>
+            </div>
+            <button id="dismiss-live-card-btn" class="live-card-close" title="Hide card" aria-label="Hide info card">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
         </div>
 
-        <!-- Floating Action Buttons -->
-        <div class="fab-group">
-          <button id="flip-camera-btn" class="fab-btn" title="Flip Camera" aria-label="Flip Camera">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" />
-              <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5" />
-              <circle cx="12" cy="12" r="3" />
-              <path d="m18 22-3-3 3-3" />
-              <path d="m6 2 3 3-3 3" />
+        <!-- Bottom White Tray + Overlapping Coral Capture Pill -->
+        <div class="live-bottom-tray">
+          <button id="snapshot-btn" class="coral-pill-cta" type="button" title="Take AR Snapshot">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+              <circle cx="12" cy="13" r="3" />
             </svg>
+            <span>CAPTURE AR</span>
           </button>
 
-          <button id="live-target-btn" class="fab-btn" title="View Target Image" aria-label="View Target Image">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10" />
-              <circle cx="12" cy="12" r="6" />
-              <circle cx="12" cy="12" r="2" />
-            </svg>
-          </button>
+          <div id="preset-strip" class="tray-presets">
+            <!-- Populated dynamically via JS -->
+          </div>
 
-          <button id="snapshot-btn" class="fab-btn capture" title="Take Snapshot" aria-label="Take Snapshot">
-            <span class="shutter-inner"></span>
-          </button>
-
-          <button id="switch-mode-btn" class="fab-btn" title="Switch AR Mode" aria-label="Switch AR Mode">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="m16 3 4 4-4 4" />
-              <path d="M20 7H4" />
-              <path d="m8 21-4-4 4-4" />
-              <path d="M4 17h16" />
-            </svg>
-          </button>
-
-          <button id="stop-btn" class="fab-btn danger" title="Stop AR" aria-label="Stop AR">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-              <rect x="5" y="5" width="14" height="14" rx="3" />
+          <button id="switch-mode-btn" class="explore-more-btn" type="button">
+            <span id="switch-mode-label">Switch to Face AR</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
             </svg>
           </button>
         </div>
@@ -216,7 +295,7 @@
             <img id="modal-target-img" src="/assets/idcard.jpg" alt="AR Tracking Target" class="target-img" />
           </div>
           <div class="modal-actions">
-            <a id="modal-target-link" href="/assets/idcard.jpg" target="_blank" rel="noopener noreferrer" class="btn secondary small">
+            <a id="modal-target-link" href="/assets/idcard.jpg" target="_blank" rel="noopener noreferrer" class="start-ar-btn modal-link-btn">
               Open Full Size Image ↗
             </a>
           </div>
