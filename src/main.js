@@ -13,7 +13,8 @@ const EXPERIENCES = {
     mindSrc: '/assets/targets.mind',
     imageSrc: '/assets/idcard.jpg',
     metaText: '960 × 1280 · targets.mind',
-    aspectRatio: 1280 / 960
+    aspectRatio: 1280 / 960,
+    chips: ['3D ID Overlay', 'Cyber Knot', 'Holo Crystal']
   },
   demo: {
     mode: 'image',
@@ -22,15 +23,17 @@ const EXPERIENCES = {
     mindSrc: '/assets/card.mind',
     imageSrc: '/assets/card.png',
     metaText: '1024 × 640 · card.mind',
-    aspectRatio: 0.625
+    aspectRatio: 0.625,
+    chips: ['3D Card', 'Cyber Knot', 'Holo Crystal']
   },
   face: {
     mode: 'face',
     title: 'Face Mesh AR',
     modalTitle: '468-Point Face Tracking',
     imageSrc: '/assets/idcard.jpg',
-    metaText: 'Sunglasses, Crown & Visor',
-    aspectRatio: 1
+    metaText: '468-Point Facial Mesh',
+    aspectRatio: 1,
+    chips: ['Sunglasses', 'Neon Crown', 'Sci-Fi Visor']
   }
 };
 
@@ -51,9 +54,12 @@ const errorBanner = document.querySelector('#error-banner');
 
 // Discover Screen Controls
 const filterPills = Array.from(document.querySelectorAll('.filter-pill'));
-const mapPins = Array.from(document.querySelectorAll('.map-pin'));
 const dockBtns = Array.from(document.querySelectorAll('.dock-btn[data-dock]'));
 const dockPreviewBtn = document.querySelector('#dock-preview-btn');
+const stagePreviewBtn = document.querySelector('#stage-preview-btn');
+const stageTargetImg = document.querySelector('#stage-target-img');
+const stageFaceVisual = document.querySelector('#stage-face-visual');
+const stageChips = document.querySelector('#stage-chips');
 const previewThumbImg = document.querySelector('#preview-thumb-img');
 const previewFaceGraphic = document.querySelector('#preview-face-graphic');
 const featuredTitle = document.querySelector('#featured-title');
@@ -134,6 +140,16 @@ function selectExperience(key) {
 
   const cfg = EXPERIENCES[key];
   const isImage = cfg.mode === 'image';
+
+  // Update Hero Showcase Stage
+  stageTargetImg.src = cfg.imageSrc;
+  stagePreviewBtn.classList.toggle('hidden', !isImage);
+  stageFaceVisual.classList.toggle('hidden', isImage);
+  stageChips.innerHTML = cfg.chips
+    .map((chip) => `<span class="stage-chip">${chip}</span>`)
+    .join('');
+
+  // Update Featured Card
   featuredTitle.textContent = cfg.title;
   targetDimsChip.textContent = cfg.metaText;
   previewThumbImg.src = cfg.imageSrc;
@@ -151,20 +167,6 @@ function selectExperience(key) {
   // Sync dock active button
   dockBtns.forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.dock === key);
-  });
-
-  // Sync map pins highlight
-  mapPins.forEach((pin) => {
-    const isTarget = pin.dataset.pick === key;
-    pin.classList.toggle('active-coral', isTarget);
-    pin.classList.toggle('dark', !isTarget);
-    if (isTarget && !pin.querySelector('.pin-pulse')) {
-      const icon = pin.innerHTML;
-      pin.innerHTML = `<span class="pin-pulse"></span><span class="pin-core">${icon}</span>`;
-    } else if (!isTarget && pin.querySelector('.pin-core')) {
-      const icon = pin.querySelector('.pin-core').innerHTML;
-      pin.innerHTML = icon;
-    }
   });
 
   // Sync modal
@@ -187,6 +189,7 @@ function openTargetModal() {
 }
 
 viewTargetBtn.addEventListener('click', openTargetModal);
+stagePreviewBtn.addEventListener('click', openTargetModal);
 dockPreviewBtn.addEventListener('click', openTargetModal);
 liveTargetBtn.addEventListener('click', openTargetModal);
 
@@ -216,13 +219,9 @@ soundBtn.addEventListener('click', () => {
   showToast(enabled ? 'Sound Enabled' : 'Sound Muted');
 });
 
-// --- Filter Pills, Map Pins & Dock Listeners ---
+// --- Filter Pills & Dock Listeners ---
 filterPills.forEach((pill) => {
   pill.addEventListener('click', () => selectExperience(pill.dataset.experience));
-});
-
-mapPins.forEach((pin) => {
-  pin.addEventListener('click', () => selectExperience(pin.dataset.pick));
 });
 
 dockBtns.forEach((btn) => {

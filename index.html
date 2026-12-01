@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#f8f7f5" />
+    <meta name="theme-color" content="#fafaf8" />
     <title>Web AR Studio — MindAR & Three.js</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,38 +19,9 @@
 
     <!-- UI Overlay -->
     <div id="ui-overlay">
-      <!-- SCREEN 1: Light Discover & Launch Screen -->
+      <!-- SCREEN 1: Light Discover & Launch Screen (No Map) -->
       <main id="start-screen" class="discover-shell">
         <div class="discover-card">
-          <!-- Subtle vector map/contour backdrop inside Discover -->
-          <div class="map-canvas" aria-hidden="true">
-            <svg class="map-lines" viewBox="0 0 400 680" fill="none" preserveAspectRatio="xMidYMid slice">
-              <path d="M-20 120 Q 110 90 190 180 T 420 140" stroke="#e7e5e1" stroke-width="2" />
-              <path d="M-20 260 Q 130 310 240 220 T 430 290" stroke="#e7e5e1" stroke-width="2" />
-              <path d="M40 -20 Q 90 180 60 340 T 150 700" stroke="#eae8e4" stroke-width="1.5" />
-              <path d="M260 -20 Q 210 170 290 360 T 220 700" stroke="#eae8e4" stroke-width="1.5" />
-              <path d="M-10 420 C 120 380, 260 470, 420 400" stroke="#e7e5e1" stroke-width="2" />
-              <circle cx="268" cy="245" r="54" stroke="#efedeb" stroke-width="1.5" />
-              <circle cx="268" cy="245" r="96" stroke="#f1efec" stroke-width="1.5" />
-              <text x="68" y="158" fill="#d1cfc9" font-size="10" font-weight="600" letter-spacing="1.5">TRACKING ZONE</text>
-              <text x="275" y="346" fill="#d1cfc9" font-size="10" font-weight="600" letter-spacing="1.5">TARGET PIN</text>
-            </svg>
-
-            <!-- Interactive Spatial Pins -->
-            <button type="button" class="map-pin dark" data-pick="demo" style="top: 32%; left: 19%;" title="Sample Demo Card">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
-            </button>
-            <button type="button" class="map-pin dark" data-pick="face" style="top: 47%; left: 28%;" title="Face Tracking AR">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
-            </button>
-            <button type="button" class="map-pin active-coral" data-pick="idcard" style="top: 33%; left: 66%;" title="CIH Native ID Card">
-              <span class="pin-pulse"></span>
-              <span class="pin-core">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
-              </span>
-            </button>
-          </div>
-
           <!-- Top Header -->
           <header class="discover-header">
             <div class="discover-title-group">
@@ -76,7 +47,7 @@
             </button>
           </header>
 
-          <!-- Filter Pills (Matching Reference: All / Active Pill / Chips) -->
+          <!-- Filter Pills -->
           <nav class="filter-pills" role="tablist" aria-label="AR Experience Selector">
             <button id="tab-image-mode" class="filter-pill active" data-experience="idcard" role="tab" aria-selected="true">
               CIH ID Card
@@ -89,11 +60,53 @@
             </button>
           </nav>
 
+          <!-- Clean AR Showcase Stage (Replaces Map) -->
+          <section class="hero-stage" aria-label="AR Preview Stage">
+            <div class="stage-card">
+              <div class="stage-glow" aria-hidden="true"></div>
+
+              <!-- Image Target Visual Showcase -->
+              <button id="stage-preview-btn" class="stage-visual-btn" type="button" title="Preview full target image">
+                <div class="ar-frame-box">
+                  <span class="frame-corner tl"></span>
+                  <span class="frame-corner tr"></span>
+                  <span class="frame-corner bl"></span>
+                  <span class="frame-corner br"></span>
+                  <img id="stage-target-img" src="/assets/idcard.jpg" alt="AR Target Card" class="stage-target-img" />
+                </div>
+              </button>
+
+              <!-- Face Mesh Visual Showcase -->
+              <div id="stage-face-visual" class="stage-face-visual hidden" aria-hidden="true">
+                <div class="face-orbit-ring">
+                  <div class="face-badge-circle">
+                    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                      <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                      <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                      <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                      <circle cx="9" cy="10" r="1" />
+                      <circle cx="15" cy="10" r="1" />
+                      <path d="M9.5 15a3.5 3.5 0 0 0 5 0" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Feature Chips -->
+              <div id="stage-chips" class="stage-chips">
+                <span class="stage-chip">3D ID Overlay</span>
+                <span class="stage-chip">Cyber Knot</span>
+                <span class="stage-chip">Holo Crystal</span>
+              </div>
+            </div>
+          </section>
+
           <!-- Bottom Featured Sheet Stack -->
           <div class="discover-bottom">
             <div id="error-banner" class="error-banner hidden" role="alert"></div>
 
-            <!-- "View more ^" pill bar -->
+            <!-- "View target image ^" pill bar -->
             <button id="view-target-btn" class="view-more-bar" type="button">
               <span id="view-more-label">View target image</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -101,7 +114,7 @@
               </svg>
             </button>
 
-            <!-- Featured Card (Matching Reference "Glen Valley" Card) -->
+            <!-- Featured Card -->
             <section class="featured-card" aria-label="Selected AR Experience">
               <div class="featured-thumb">
                 <img id="preview-thumb-img" src="/assets/idcard.jpg" alt="AR Target Preview" />
@@ -126,8 +139,8 @@
               <div class="featured-body">
                 <h2 id="featured-title">CIH Native Card</h2>
                 <p class="featured-meta">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 8Z"/>
                   </svg>
                   <span id="target-dims-chip">960 × 1280 · targets.mind</span>
                 </p>
@@ -143,15 +156,16 @@
               </div>
             </section>
 
-            <!-- Bottom Dock Nav (Matching Reference 4-Icon Bar) -->
+            <!-- Bottom Dock Nav -->
             <div class="bottom-dock">
-              <button type="button" class="dock-btn active" data-dock="idcard" title="Discover Targets" aria-label="Discover Targets">
+              <button type="button" class="dock-btn active" data-dock="idcard" title="CIH ID Card" aria-label="CIH ID Card">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="10"/>
-                  <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+                  <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 8Z"/>
+                  <path d="m3.3 7 8.7 5 8.7-5"/>
+                  <path d="M12 22V12"/>
                 </svg>
               </button>
-              <button type="button" class="dock-btn" data-dock="demo" title="Switch Target" aria-label="Switch Target">
+              <button type="button" class="dock-btn" data-dock="demo" title="Demo Card" aria-label="Demo Card">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                   <rect width="7" height="7" x="3" y="3" rx="1"/>
                   <rect width="7" height="7" x="14" y="3" rx="1"/>
@@ -189,9 +203,8 @@
         </div>
       </div>
 
-      <!-- SCREEN 2: Live AR Camera HUD (Matching Reference Right Screen) -->
+      <!-- SCREEN 2: Live AR Camera HUD -->
       <div id="live-controls" class="live-hud hidden">
-        <!-- Top Row: Back Circle + Floating Info Card + Top-Right AR Circle -->
         <div class="live-top-section">
           <div class="live-top-bar">
             <button id="stop-btn" class="circle-btn" title="Back to Discover" aria-label="Back to Discover">
@@ -219,7 +232,7 @@
             </div>
           </div>
 
-          <!-- Floating White Target Card (Matching Reference "Glen Valley" Overlay Card) -->
+          <!-- Floating White Target Card -->
           <div id="live-info-card" class="live-info-card">
             <img id="live-card-thumb" src="/assets/idcard.jpg" alt="Active AR Target" class="live-card-thumb" />
             <div id="live-face-graphic" class="live-card-thumb face-thumb-graphic hidden" aria-hidden="true">
@@ -238,14 +251,13 @@
               <div class="live-card-stats">
                 <span class="stat-item">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/>
+                    <circle cx="12" cy="12" r="6"/>
                   </svg>
                   <span id="live-status-text">Scanning...</span>
                 </span>
                 <span class="stat-item">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <circle cx="12" cy="12" r="10"/>
-                    <polyline points="12 6 12 12 16 14"/>
+                    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 8Z"/>
                   </svg>
                   <span id="live-preset-text">3D ID Card</span>
                 </span>
