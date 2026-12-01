@@ -4,11 +4,25 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#0d1117" />
-    <title>Web AR Studio - MindAR & Three.js</title>
+    <meta name="theme-color" content="#070b14" />
+    <title>Web AR Studio — MindAR & Three.js</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
-    <!-- AR Viewport Container (Where camera video and Three.js canvas are mounted) -->
+    <!-- Atmospheric Spatial Backdrop (visible before camera launches) -->
+    <div id="backdrop-fx" class="backdrop-fx" aria-hidden="true">
+      <div class="orb orb-cyan"></div>
+      <div class="orb orb-indigo"></div>
+      <div class="orb orb-emerald"></div>
+      <div class="spatial-grid"></div>
+    </div>
+
+    <!-- AR Viewport Container (Camera video + Three.js WebGL canvas) -->
     <div id="ar-container"></div>
 
     <!-- UI Overlay for controls and HUD -->
@@ -16,57 +30,121 @@
       <!-- Top Navigation & Status -->
       <header class="top-bar">
         <div class="logo-wrap">
-          <span class="pulse-dot"></span>
-          <h1>Web AR Studio</h1>
+          <div class="brand-badge" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2 2 7l10 5 10-5-10-5Z" />
+              <path d="m2 17 10 5 10-5" />
+              <path d="m2 12 10 5 10-5" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>Web AR Studio</h1>
+            <span class="brand-sub">MindAR × Three.js</span>
+          </div>
         </div>
 
         <div class="top-controls">
-          <button id="sound-btn" class="icon-btn" title="Toggle Sound">🔊</button>
-          <div id="status-badge" class="badge idle">Ready</div>
+          <button id="sound-btn" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound" aria-pressed="true">
+            <svg class="sound-on-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <svg class="sound-off-icon hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <line x1="22" y1="9" x2="16" y2="15" />
+              <line x1="16" y1="9" x2="22" y2="15" />
+            </svg>
+          </button>
+          <div id="status-badge" class="badge idle">
+            <span class="status-dot"></span>
+            <span id="status-text">Ready</span>
+          </div>
         </div>
       </header>
 
       <!-- Welcome / Mode Selection Start Screen -->
-      <div id="start-screen" class="center-card">
-        <div class="card-icon">⚡</div>
-        <h2>Web AR Experience</h2>
-        <p>Choose an Augmented Reality tracking mode to begin:</p>
-        
+      <main id="start-screen" class="center-card">
+        <div class="hero-pill">
+          <span class="hero-dot"></span>
+          <span>Spatial Web AR Engine</span>
+        </div>
+
+        <h2>Launch Your AR Lens</h2>
+        <p class="subtitle">Track physical cards in 3D space or try on real-time face accessories directly in your browser.</p>
+
         <!-- Mode Tabs -->
-        <div class="mode-tabs">
-          <button id="tab-image-mode" class="tab-btn active">
-            <span class="tab-icon">🖼️</span>
+        <div class="mode-tabs" role="tablist" aria-label="AR Tracking Mode">
+          <button id="tab-image-mode" class="tab-btn active" role="tab" aria-selected="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+              <circle cx="9" cy="9" r="2" />
+              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+            </svg>
             <span class="tab-label">Image Tracking</span>
           </button>
-          <button id="tab-face-mode" class="tab-btn">
-            <span class="tab-icon">👤</span>
+          <button id="tab-face-mode" class="tab-btn" role="tab" aria-selected="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
             <span class="tab-label">Face Tracking</span>
           </button>
         </div>
 
+        <!-- Image Mode Panel -->
         <div id="image-mode-desc" class="mode-info">
-          <p>Point your camera at your compiled target image to anchor interactive 3D overlays.</p>
-
-          <div class="target-selector">
-            <label for="target-select">Target:</label>
-            <select id="target-select" class="select-input">
-              <option value="idcard" selected>CIH Native ID Card (targets.mind)</option>
-              <option value="demo">Sample Demo Card (card.mind)</option>
-            </select>
+          <div class="target-preview-card">
+            <div class="thumb-wrap">
+              <img id="preview-thumb-img" src="/assets/idcard.jpg" alt="Selected AR Target Preview" />
+            </div>
+            <div class="target-meta">
+              <span class="meta-label">ACTIVE TARGET</span>
+              <select id="target-select" class="select-input" aria-label="Select AR Target">
+                <option value="idcard" selected>CIH Native ID Card (targets.mind)</option>
+                <option value="demo">Sample Demo Card (card.mind)</option>
+              </select>
+              <div class="meta-footer">
+                <span id="target-dims-chip" class="dims-chip">960 × 1280 · 3:4</span>
+                <button id="view-target-btn" class="text-link-btn" type="button">Preview Full →</button>
+              </div>
+            </div>
           </div>
-
-          <button id="view-target-btn" class="btn secondary small">View Target Image</button>
         </div>
 
+        <!-- Face Mode Panel -->
         <div id="face-mode-desc" class="mode-info hidden">
-          <p>Real-time facial tracking for virtual try-on accessories and filters.</p>
+          <div class="face-feature-card">
+            <div class="face-feature-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                <circle cx="9" cy="10" r="1" />
+                <circle cx="15" cy="10" r="1" />
+                <path d="M9.5 15a3.5 3.5 0 0 0 5 0" />
+              </svg>
+            </div>
+            <div class="face-feature-text">
+              <strong>468-Point Facial Mesh</strong>
+              <p>Try on 3D Sunglasses, Neon Crown, and Sci-Fi Visor with live head pose tracking.</p>
+            </div>
+          </div>
         </div>
 
         <div id="error-banner" class="error-banner hidden" role="alert"></div>
 
-        <button id="start-btn" class="btn primary full-width">Launch AR Camera</button>
-        <p class="hint">Camera permissions required. Powered by MindAR & Three.js.</p>
-      </div>
+        <button id="start-btn" class="btn primary full-width">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+            <circle cx="12" cy="13" r="3" />
+          </svg>
+          <span id="start-btn-label">Launch AR Camera</span>
+        </button>
+
+        <p class="hint">Requires camera permission · Runs locally in your browser</p>
+      </main>
 
       <!-- Scanning Reticle Guide (Visible while scanning in Image AR) -->
       <div id="scan-reticle" class="scan-reticle hidden" aria-hidden="true">
@@ -76,7 +154,7 @@
           <span class="reticle-corner bl"></span>
           <span class="reticle-corner br"></span>
           <div class="reticle-line"></div>
-          <span class="reticle-label">Align card target inside frame</span>
+          <span class="reticle-label">Align target card inside frame</span>
         </div>
       </div>
 
@@ -89,16 +167,47 @@
 
         <!-- Floating Action Buttons -->
         <div class="fab-group">
-          <button id="flip-camera-btn" class="fab-btn" title="Flip Camera">🔄</button>
-          <button id="live-target-btn" class="fab-btn" title="View Target Image">🎯</button>
-          <button id="snapshot-btn" class="fab-btn capture" title="Take Snapshot">📸</button>
-          <button id="switch-mode-btn" class="fab-btn" title="Switch AR Mode">🔀</button>
-          <button id="stop-btn" class="fab-btn danger" title="Stop AR">⏹️</button>
+          <button id="flip-camera-btn" class="fab-btn" title="Flip Camera" aria-label="Flip Camera">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" />
+              <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5" />
+              <circle cx="12" cy="12" r="3" />
+              <path d="m18 22-3-3 3-3" />
+              <path d="m6 2 3 3-3 3" />
+            </svg>
+          </button>
+
+          <button id="live-target-btn" class="fab-btn" title="View Target Image" aria-label="View Target Image">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <circle cx="12" cy="12" r="6" />
+              <circle cx="12" cy="12" r="2" />
+            </svg>
+          </button>
+
+          <button id="snapshot-btn" class="fab-btn capture" title="Take Snapshot" aria-label="Take Snapshot">
+            <span class="shutter-inner"></span>
+          </button>
+
+          <button id="switch-mode-btn" class="fab-btn" title="Switch AR Mode" aria-label="Switch AR Mode">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m16 3 4 4-4 4" />
+              <path d="M20 7H4" />
+              <path d="m8 21-4-4 4-4" />
+              <path d="M4 17h16" />
+            </svg>
+          </button>
+
+          <button id="stop-btn" class="fab-btn danger" title="Stop AR" aria-label="Stop AR">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="5" y="5" width="14" height="14" rx="3" />
+            </svg>
+          </button>
         </div>
       </div>
 
       <!-- Target Image Modal -->
-      <div id="target-modal" class="modal hidden">
+      <div id="target-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-target-title">
         <div class="modal-card">
           <div class="modal-header">
             <h3 id="modal-target-title">CIH Native ID Card Target</h3>
@@ -109,13 +218,15 @@
             <img id="modal-target-img" src="/assets/idcard.jpg" alt="AR Tracking Target" class="target-img" />
           </div>
           <div class="modal-actions">
-            <a id="modal-target-link" href="/assets/idcard.jpg" target="_blank" rel="noopener noreferrer" class="link-btn">Open Full Size Image</a>
+            <a id="modal-target-link" href="/assets/idcard.jpg" target="_blank" rel="noopener noreferrer" class="btn secondary small">
+              Open Full Size Image ↗
+            </a>
           </div>
         </div>
       </div>
 
       <!-- Toast Feedback -->
-      <div id="toast" class="toast hidden"></div>
+      <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
     </div>
 
     <script type="module" src="/src/main.js"></script>

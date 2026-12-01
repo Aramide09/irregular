@@ -10,22 +10,28 @@ const TARGET_CONFIGS = {
     label: 'CIH Native ID Card Target',
     mindSrc: '/assets/targets.mind',
     imageSrc: '/assets/idcard.jpg',
+    dimsText: '960 × 1280 · 3:4',
     aspectRatio: 1280 / 960
   },
   demo: {
     label: 'Sample Demo Card Target',
     mindSrc: '/assets/card.mind',
     imageSrc: '/assets/card.png',
+    dimsText: '1024 × 640 · 16:10',
     aspectRatio: 0.625
   }
 };
 
 // DOM Elements
+const backdropFx = document.querySelector('#backdrop-fx');
 const arContainer = document.querySelector('#ar-container');
 const startScreen = document.querySelector('#start-screen');
 const liveControls = document.querySelector('#live-controls');
 const statusBadge = document.querySelector('#status-badge');
+const statusText = document.querySelector('#status-text');
 const soundBtn = document.querySelector('#sound-btn');
+const soundOnIcon = soundBtn.querySelector('.sound-on-icon');
+const soundOffIcon = soundBtn.querySelector('.sound-off-icon');
 const toastEl = document.querySelector('#toast');
 const presetStrip = document.querySelector('#preset-strip');
 const scanReticle = document.querySelector('#scan-reticle');
@@ -38,7 +44,10 @@ const tabFace = document.querySelector('#tab-face-mode');
 const imageDesc = document.querySelector('#image-mode-desc');
 const faceDesc = document.querySelector('#face-mode-desc');
 const targetSelect = document.querySelector('#target-select');
+const previewThumbImg = document.querySelector('#preview-thumb-img');
+const targetDimsChip = document.querySelector('#target-dims-chip');
 const startBtn = document.querySelector('#start-btn');
+const startBtnLabel = document.querySelector('#start-btn-label');
 
 // Live Action Buttons
 const flipCameraBtn = document.querySelector('#flip-camera-btn');
@@ -73,7 +82,7 @@ function showToast(message, duration = 2200) {
 
 // --- Status Badge Helper ---
 function updateStatus(text, badgeClass = 'idle') {
-  statusBadge.textContent = text;
+  statusText.textContent = text;
   statusBadge.className = `badge ${badgeClass}`;
 }
 
@@ -98,9 +107,11 @@ function setReticleVisible(visible) {
   }
 }
 
-// --- Sync Target Modal with Selected Target ---
-function syncTargetModal() {
+// --- Sync Target Preview & Modal with Selected Target ---
+function syncTargetUI() {
   const cfg = TARGET_CONFIGS[selectedTargetKey] || TARGET_CONFIGS.idcard;
+  previewThumbImg.src = cfg.imageSrc;
+  targetDimsChip.textContent = cfg.dimsText;
   modalTargetTitle.textContent = cfg.label;
   modalTargetImg.src = cfg.imageSrc;
   modalTargetLink.href = cfg.imageSrc;
@@ -108,12 +119,12 @@ function syncTargetModal() {
 
 targetSelect.addEventListener('change', (e) => {
   selectedTargetKey = e.target.value;
-  syncTargetModal();
+  syncTargetUI();
 });
 
 // --- Target Modal Handlers ---
 function openTargetModal() {
-  syncTargetModal();
+  syncTargetUI();
   targetModal.classList.remove('hidden');
 }
 
@@ -140,7 +151,9 @@ document.addEventListener('keydown', (e) => {
 // --- Sound Toggle ---
 soundBtn.addEventListener('click', () => {
   const enabled = toggleAudio();
-  soundBtn.textContent = enabled ? '🔊' : '🔇';
+  soundOnIcon.classList.toggle('hidden', !enabled);
+  soundOffIcon.classList.toggle('hidden', enabled);
+  soundBtn.setAttribute('aria-pressed', String(enabled));
   showToast(enabled ? 'Sound Enabled' : 'Sound Muted');
 });
 
@@ -148,17 +161,13 @@ soundBtn.addEventListener('click', () => {
 function selectMode(mode) {
   selectedMode = mode;
   clearError();
-  if (mode === 'image') {
-    tabImage.classList.add('active');
-    tabFace.classList.remove('active');
-    imageDesc.classList.remove('hidden');
-    faceDesc.classList.add('hidden');
-  } else {
-    tabFace.classList.add('active');
-    tabImage.classList.remove('active');
-    faceDesc.classList.remove('hidden');
-    imageDesc.classList.add('hidden');
-  }
+  const isImage = mode === 'image';
+  tabImage.classList.toggle('active', isImage);
+  tabFace.classList.toggle('active', !isImage);
+  tabImage.setAttribute('aria-selected', String(isImage));
+  tabFace.setAttribute('aria-selected', String(!isImage));
+  imageDesc.classList.toggle('hidden', !isImage);
+  faceDesc.classList.toggle('hidden', isImage);
 }
 
 tabImage.addEventListener('click', () => selectMode('image'));
@@ -170,9 +179,9 @@ function renderControlStrip() {
 
   if (selectedMode === 'image') {
     const presets = [
-      { id: 'card', label: '🏷️ 3D ID Card' },
-      { id: 'knot', label: '🌀 Cyber Knot' },
-      { id: 'crystal', label: '💎 Holo Crystal' }
+      { id: 'card', label: '3D ID Card' },
+      { id: 'knot', label: 'Cyber Knot' },
+      { id: 'crystal', label: 'Holo Crystal' }
     ];
 
     presets.forEach((p, idx) => {
@@ -191,9 +200,9 @@ function renderControlStrip() {
     });
   } else {
     const accessories = [
-      { id: 'glasses', label: '🕶️ Sunglasses' },
-      { id: 'crown', label: '👑 Neon Crown' },
-      { id: 'visor', label: '🤖 Sci-Fi Visor' }
+      { id: 'glasses', label: 'Sunglasses' },
+      { id: 'crown', label: 'Neon Crown' },
+      { id: 'visor', label: 'Sci-Fi Visor' }
     ];
 
     accessories.forEach((a, idx) => {
@@ -218,7 +227,7 @@ async function startAR() {
   try {
     clearError();
     startBtn.disabled = true;
-    startBtn.textContent = 'Starting Camera...';
+    startBtnLabel.textContent = 'Starting Camera...';
 
     if (activeExperience) {
       activeExperience.stop();
@@ -243,6 +252,7 @@ async function startAR() {
 
     await activeExperience.start();
 
+    backdropFx.classList.add('hidden');
     startScreen.classList.add('hidden');
     liveControls.classList.remove('hidden');
     liveTargetBtn.classList.toggle('hidden', selectedMode !== 'image');
@@ -256,6 +266,7 @@ async function startAR() {
       activeExperience.stop();
       activeExperience = null;
     }
+    backdropFx.classList.remove('hidden');
     setReticleVisible(false);
     updateStatus('Camera Blocked', 'idle');
     const detail = err && err.message ? err.message : 'Camera permission denied or unavailable';
@@ -263,7 +274,7 @@ async function startAR() {
     showToast('Could not start camera');
   } finally {
     startBtn.disabled = false;
-    startBtn.textContent = 'Launch AR Camera';
+    startBtnLabel.textContent = 'Launch AR Camera';
   }
 }
 
@@ -275,6 +286,7 @@ function stopAR() {
   }
   setReticleVisible(false);
   liveControls.classList.add('hidden');
+  backdropFx.classList.remove('hidden');
   startScreen.classList.remove('hidden');
   updateStatus('Ready', 'idle');
   showToast('AR Session Stopped');
@@ -294,7 +306,7 @@ snapshotBtn.addEventListener('click', () => {
     () => activeExperience.renderFrame()
   );
   if (snapshotURL) {
-    showToast('📸 Snapshot saved to downloads!');
+    showToast('Snapshot saved to downloads!');
   } else {
     showToast('Snapshot failed. Check permissions.');
   }
@@ -318,4 +330,4 @@ switchModeBtn.addEventListener('click', () => {
 // --- Event Listeners ---
 startBtn.addEventListener('click', startAR);
 stopBtn.addEventListener('click', stopAR);
-syncTargetModal();
+syncTargetUI();
